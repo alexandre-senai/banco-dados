@@ -532,6 +532,41 @@
     cursor: pointer;
   }
 
+  /* ── ARQUITETURA EM CAMADAS ── */
+  .arq { position: relative; padding: 26px 0 26px 76px; margin: 1rem 0 1.5rem; }
+  .arq-lbl { position: absolute; font-size: .68rem; font-weight: 600; }
+  .arq-lbl.start { left: 2px; top: 0; color: var(--accent); }
+  .arq-lbl.back  { left: 36px; top: 0; color: var(--muted); }
+  .arq-lbl.end   { left: 2px; bottom: 0; color: var(--accent); }
+  .arq-down { position: absolute; left: 16px; top: 28px; bottom: 38px; border-left: 2px solid var(--accent); }
+  .arq-down-head { position: absolute; left: 10px; bottom: 28px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--accent); }
+  .arq-up { position: absolute; left: 46px; top: 38px; bottom: 28px; border-left: 1.5px dashed var(--muted); }
+  .arq-up-head { position: absolute; left: 40px; top: 28px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 10px solid var(--muted); }
+  .arq-row { display: grid; grid-template-columns: 190px 1fr; gap: 1rem; align-items: start; margin-bottom: .75rem; }
+  .arq-folder {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .6rem .8rem;
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    color: var(--text);
+  }
+  .arq-folder small { display: block; font-family: var(--font-sans); font-size: .72rem; color: var(--muted); margin-top: .1rem; }
+  .arq-folder.edge { border-color: var(--accent); background: rgba(108,142,255,.08); }
+  .arq-folder .arq-file { display: block; font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+  .arq-desc { font-size: .85rem; line-height: 1.6; color: #b0bcd0; padding-top: .15rem; }
+  .arq-desc strong { color: var(--text); font-weight: 600; }
+  @media (max-width: 768px) {
+    .arq { padding-left: 56px; }
+    .arq-down { left: 10px; }
+    .arq-down-head { left: 4px; }
+    .arq-up { left: 34px; }
+    .arq-up-head { left: 28px; }
+    .arq-lbl.back { left: 42px; }
+    .arq-row { grid-template-columns: 1fr; gap: .4rem; margin-bottom: 1rem; }
+  }
+
   @media (max-width: 768px) {
     #sidebar {
       width: 260px; min-width: 260px;
@@ -566,6 +601,11 @@
   <div class="sidebar-search">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input type="text" id="nav-search" placeholder="Buscar tópico…" autocomplete="off" />
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Arquitetura</div>
+    <a class="nav-link" href="#arquitetura-camadas"><span class="dot"></span>Arquitetura em camadas</a>
   </div>
 
   <div class="nav-group">
@@ -627,6 +667,54 @@
     <h1>Desenvolvimento Web</h1>
     <p>HTTP, JWT, Middleware e PostgreSQL — conceitos explicados do zero com exemplos práticos em <strong>React + TypeScript</strong> e <strong>Node.js + TypeScript</strong>.</p>
   </div>
+
+  <!-- ═══ ARQUITETURA EM CAMADAS ═══ -->
+  <section class="section" id="arquitetura-camadas">
+    <div class="section-tag">Back-end</div>
+    <h2>Arquitetura em camadas (pastas do back-end)</h2>
+
+    <p>Um back-end Node.js organizado em camadas separa <strong>quem recebe a requisição</strong> de <strong>quem aplica as regras</strong> e de <strong>quem fala com o banco</strong>. Cada pasta tem uma responsabilidade e só conversa com a camada logo abaixo dela.</p>
+
+    <div class="arq">
+      <span class="arq-lbl start">início</span>
+      <span class="arq-lbl back">volta</span>
+      <span class="arq-lbl end">fim</span>
+      <div class="arq-down"></div><div class="arq-down-head"></div>
+      <div class="arq-up"></div><div class="arq-up-head"></div>
+
+      <div class="arq-row">
+        <div class="arq-folder edge">server.ts<small>inicia o app</small></div>
+        <div class="arq-desc"><strong>O que é:</strong> ponto de entrada que sobe o servidor.<br><strong>Como criar:</strong> instancie <code>express()</code>, adicione <code>express.json()</code> e <code>cors()</code>, monte cada router com <code>app.use('/usuarios', usuarioRouter)</code> e chame <code>app.listen(3000)</code>.</div>
+      </div>
+
+      <div class="arq-row">
+        <div class="arq-folder">/router<small>verbo + rota</small></div>
+        <div class="arq-desc"><strong>O que é:</strong> mapa de rotas, sem nenhuma lógica.<br><strong>Como criar:</strong> um arquivo por recurso. <code>const router = Router()</code> e ligue cada verbo a um método do controller: <code>router.get('/', ctrl.listar)</code>, <code>post('/')</code>, <code>put('/:id')</code>, <code>delete('/:id')</code>. Termine com <code>export default router</code>.</div>
+      </div>
+
+      <div class="arq-row">
+        <div class="arq-folder">/controller<small>req → res</small></div>
+        <div class="arq-desc"><strong>O que é:</strong> classe que fala HTTP.<br><strong>Como criar:</strong> <code>class UsuarioController</code> com métodos <code>listar(req, res)</code>, <code>criar</code>, <code>atualizar</code>, <code>excluir</code>. Lê <code>req.params</code> e <code>req.body</code>, chama o service e responde com <code>res.status(200).json(...)</code>. Erros em try/catch (400, 404, 500).</div>
+      </div>
+
+      <div class="arq-row">
+        <div class="arq-folder">/service<small>regra de negócio</small></div>
+        <div class="arq-desc"><strong>O que é:</strong> onde ficam as regras do sistema.<br><strong>Como criar:</strong> <code>class UsuarioService</code> recebe o repository no constructor. Valida dados, aplica regras (e-mail duplicado, hash de senha) e lança erros. Não conhece <code>req</code>, <code>res</code> nem SQL.</div>
+      </div>
+
+      <div class="arq-row">
+        <div class="arq-folder">/repository<small>só SQL</small></div>
+        <div class="arq-desc"><strong>O que é:</strong> camada de acesso a dados.<br><strong>Como criar:</strong> <code>class UsuarioRepository extends BancoDados</code>, um método por operação, sempre com SQL parametrizado: <code>this.query('SELECT * FROM tb_usuarios WHERE id_usuario = $1', [id])</code>. Retorna dados puros.</div>
+      </div>
+
+      <div class="arq-row">
+        <div class="arq-folder edge">/bancoDados<span class="arq-file">bancoDados.ts</span><span class="arq-file" style="margin-top:0">Pool.ts</span></div>
+        <div class="arq-desc"><strong>Pool.ts:</strong> cria uma única instância <code>new Pool({ host, user, password, database, port, max })</code> lendo o <code>.env</code> e a exporta.<br><strong>bancoDados.ts:</strong> classe base que importa o Pool e expõe <code>query(sql, params)</code> e transações (<code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code>). Os repositories herdam dela.<br><strong>Fim do fluxo:</strong> o PostgreSQL responde e o dado volta pelo mesmo caminho.</div>
+      </div>
+    </div>
+
+    <div class="callout tip">A seta azul é a <strong>requisição</strong> (do <code>server.ts</code> até o banco). A tracejada é a <strong>resposta</strong>, que sobe pelo mesmo caminho. Cada camada instancia ou recebe só a de baixo: o controller usa o service, mas nunca o repository direto.</div>
+  </section>
 
   <!-- ═══ HTTP / HTTPS ═══ -->
   <section class="section" id="http">
