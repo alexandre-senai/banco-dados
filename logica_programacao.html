@@ -525,6 +525,7 @@
     <a class="nav-link" href="#ts-heranca"><span class="dot"></span>Herança</a>
     <a class="nav-link" href="#ts-polimorfismo"><span class="dot"></span>Polimorfismo</a>
     <a class="nav-link" href="#ts-generics"><span class="dot"></span>Generics &lt;T&gt;</a>
+    <a class="nav-link" href="#ts-omit"><span class="dot"></span>Omit&lt;T, K&gt;</a>
     <a class="nav-link" href="#promise"><span class="dot"></span>Promise e async/await</a>
     <a class="nav-link" href="#ts-promise"><span class="dot"></span>Promise&lt;T&gt;</a>
     <a class="nav-link" href="#ts-trycatch"><span class="dot"></span>try / catch</a>
@@ -1133,6 +1134,62 @@ formas.<span class="fn">forEach</span>(f => <span class="cls">console</span>.<sp
 
     <div class="callout tip">
       <strong>Resumo mental:</strong> <code>&lt;T&gt;</code> é como uma variável, mas para tipos. Quando você escreve <code>RepositorioBase&lt;IUsuario&gt;</code>, o TypeScript substitui cada <code>T</code> por <code>IUsuario</code> e verifica tudo. Você ganha reuso de código sem abrir mão da segurança de tipos.
+    </div>
+  </section>
+
+  <!-- ═══ OMIT ═══ -->
+  <section class="section" id="ts-omit">
+    <div class="section-tag">TypeScript · Tipos</div>
+    <h2>Omit&lt;T, K&gt;</h2>
+
+    <p><code>Omit</code> é um <strong>tipo utilitário</strong> do TypeScript. Ele cria um novo tipo igual a <code>T</code>, mas <strong>sem as propriedades</strong> listadas em <code>K</code>.</p>
+
+    <h3>O exemplo mais simples</h3>
+    <pre><code><span class="file-tag">omit-simples.ts</span>
+<span class="kw">interface</span> <span class="cls">Usuario</span> {
+  id:    <span class="kw">number</span>;
+  nome:  <span class="kw">string</span>;
+  email: <span class="kw">string</span>;
+}
+
+<span class="cm">// Usuario sem o "id"</span>
+<span class="kw">type</span> <span class="cls">NovoUsuario</span> = <span class="cls">Omit</span>&lt;<span class="cls">Usuario</span>, <span class="str">"id"</span>&gt;;
+
+<span class="cm">// Equivale a:</span>
+<span class="cm">// type NovoUsuario = { nome: string; email: string }</span>
+
+<span class="kw">const</span> u: <span class="cls">NovoUsuario</span> = { nome: <span class="str">'Ana'</span>, email: <span class="str">'ana@senai.br'</span> }; <span class="cm">// ✅ sem id</span></code></pre>
+
+    <div class="callout info">
+      <strong>Por que usar?</strong> Ao criar um registro, o banco gera o <code>id</code> sozinho. Quem chama o <code>salvar()</code> não deve ser obrigado a informá-lo.
+    </div>
+
+    <h3>Omitindo mais de uma propriedade</h3>
+    <p>Use <code>|</code> (ou) entre as chaves:</p>
+    <pre><code><span class="kw">type</span> <span class="cls">Novo</span> = <span class="cls">Omit</span>&lt;<span class="cls">Usuario</span>, <span class="str">"id"</span> | <span class="str">"dt_cadastro"</span>&gt;;</code></pre>
+
+    <h3>Combinando com Partial</h3>
+    <p><code>Partial</code> torna todas as propriedades opcionais. Juntos, servem para o <code>atualizar</code>:</p>
+    <pre><code><span class="cm">// Tudo menos o id, e tudo opcional</span>
+<span class="kw">type</span> <span class="cls">AtualizaUsuario</span> = <span class="cls">Partial</span>&lt;<span class="cls">Omit</span>&lt;<span class="cls">Usuario</span>, <span class="str">"id"</span>&gt;&gt;;
+
+<span class="kw">const</span> dados: <span class="cls">AtualizaUsuario</span> = { nome: <span class="str">'Ana Maria'</span> }; <span class="cm">// ✅ só o que mudou</span></code></pre>
+
+    <h3>Uso em repositório</h3>
+    <pre><code><span class="kw">interface</span> <span class="cls">IRepository</span>&lt;T&gt; {
+  <span class="fn">salvar</span>(dados: <span class="cls">Omit</span>&lt;T, <span class="str">"id"</span>&gt;): <span class="cls">Promise</span>&lt;T&gt;;
+  <span class="fn">atualizar</span>(id: <span class="kw">number</span>, dados: <span class="cls">Partial</span>&lt;<span class="cls">Omit</span>&lt;T, <span class="str">"id"</span>&gt;&gt;): <span class="cls">Promise</span>&lt;T | <span class="kw">null</span>&gt;;
+}</code></pre>
+
+    <table>
+      <tr><th>Tipo utilitário</th><th>O que faz</th></tr>
+      <tr><td>Omit&lt;T, K&gt;</td><td>Remove as propriedades <code>K</code> de <code>T</code></td></tr>
+      <tr><td>Pick&lt;T, K&gt;</td><td>Mantém <strong>somente</strong> as propriedades <code>K</code> (o inverso do Omit)</td></tr>
+      <tr><td>Partial&lt;T&gt;</td><td>Torna todas as propriedades opcionais</td></tr>
+    </table>
+
+    <div class="callout warn">
+      <code>Omit</code> só existe em tempo de compilação. Ele não remove nada do objeto em tempo de execução, apenas faz o TypeScript checar o formato.
     </div>
   </section>
 
